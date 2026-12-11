@@ -3,6 +3,7 @@
 以《原神》丝柯克为主题的 Komari 监控前端。采用 **Liquid Glass** 材质（真实 SVG 折射、双层高光边、弹簧动效）与冰蓝色视觉系统，支持浅色 / 深色模式。
 
 - 在线演示：https://server.wentian.org/
+- GitHub Pages 预览：https://ikunheihie.github.io/komari-theme-skirk/
 - 适用：Komari 1.6.x（主题机制要求 server ≥ 1.0.5；managed 配置）
 
 ## 特性

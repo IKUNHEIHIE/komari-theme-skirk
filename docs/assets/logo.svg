@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" width="240" height="64" role="img" aria-label="SKIRK">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#CFEFFF"/>
+      <stop offset="0.55" stop-color="#4AA8E8"/>
+      <stop offset="1" stop-color="#2E86C1"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="1.6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#glow)" fill="none" stroke="url(#g)" stroke-width="2.4" stroke-linecap="round">
+    <g transform="translate(30,32)">
+      <path d="M0 -16 V16 M-13.9 -8 L13.9 8 M-13.9 8 L13.9 -8"/>
+      <path d="M0 -9 L3 -6 L0 -3 L-3 -6 Z" fill="url(#g)" stroke="none"/>
+    </g>
+  </g>
+  <text x="64" y="43" font-family="'Noto Serif JP', Georgia, serif" font-size="32" font-weight="900" letter-spacing="6" fill="url(#g)" filter="url(#glow)">SKIRK</text>
+</svg>
