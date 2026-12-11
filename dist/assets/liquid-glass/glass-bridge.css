@@ -1,0 +1,164 @@
+/* ============================================================
+   Liquid Glass Components · theme bridge
+   Keeps the Skirk layout while delegating material to
+   jcm-developer/liquid-glass-components (MIT).
+   ============================================================ */
+
+:root {
+  --glass-accent-rgb: 74 168 232;
+  --glass-font-sans: var(--font-sans);
+  --glass-font-mono: var(--font-mono);
+}
+
+:root:root {
+  --glass-refraction: 120;
+  --glass-bezel: 20px;
+  --glass-blur: 4px;
+  --glass-blur-fallback: 4px;
+  --glass-tint: 0.08;
+  --glass-rim: 1;
+  --glass-chroma: 0.45;
+}
+
+/* Optical parameters from the user's playground settings:
+   Refraction 120 · Bezel 20px · Frost 4px · Tint 0.08 · Rim 1.00 · Chroma 0.45 */
+body, body[data-glass-scheme="light"], body[data-glass-scheme="dark"] {
+  --glass-refraction: 120;
+  --glass-bezel: 20px;
+  --glass-blur: 4px;
+  --glass-blur-fallback: 4px;
+  --glass-tint: 0.08;
+  --glass-rim: 1;
+  --glass-chroma: 0.45;
+}
+
+/* Map library schemes to the Skirk palette */
+body[data-glass-scheme="light"] {
+  --glass-text-primary: #16324A;
+  --glass-text-secondary: #4E6E86;
+  --glass-text-selected: #16324A;
+  --glass-fill: rgba(74, 168, 232, 0.12);
+  --glass-fill-hover: rgba(74, 168, 232, 0.08);
+  --glass-separator: rgba(22, 50, 74, 0.14);
+  --glass-track: rgba(22, 50, 74, 0.14);
+  --glass-shadow-color: 30 90 140;
+}
+body[data-glass-scheme="dark"] {
+  --glass-text-primary: #E8F6FF;
+  --glass-text-secondary: #A9C6DA;
+  --glass-text-selected: #9FE6FF;
+  --glass-fill: rgba(255, 255, 255, 0.16);
+  --glass-fill-hover: rgba(255, 255, 255, 0.1);
+  --glass-separator: rgba(160, 220, 245, 0.22);
+  --glass-track: rgba(160, 220, 245, 0.22);
+  --glass-shadow-color: 0 0 0;
+}
+
+/* Topbar: use glass-toolbar material but keep the site layout */
+.topbar.glass-toolbar {
+  display: flex;
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: var(--r-lg);
+}
+.topbar .glass-toolbar__content {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+.topbar .glass-toolbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topbar .glass-toolbar__btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+/* Cards: library material, Skirk spacing */
+.node-card.glass-card {
+  padding: 22px 22px 17px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--border);
+}
+.node-card.glass-card:hover {
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow-elevated);
+}
+.stat.glass-card {
+  padding: 18px 20px 16px;
+  border-radius: var(--r-lg);
+}
+.stat.glass-card:hover {
+  box-shadow: var(--glass-shadow-rim), var(--glass-shadow-elevated);
+}
+.d-card.glass-card {
+  padding: 16px 18px;
+  border-radius: var(--r-lg);
+}
+.panel.glass-card {
+  padding: 20px 22px;
+  border-radius: var(--r-lg);
+}
+
+/* Search: keep flexible, honour the library focus expansion */
+.search.glass-search {
+  --glass-search-width: 240px;
+  --glass-search-width-focus: 300px;
+  flex: 0 1 auto;
+  width: var(--glass-search-width);
+  max-width: min(340px, 100%);
+  min-height: 44px;
+  padding: 0 15px;
+  transition: width var(--glass-duration-spring) var(--glass-easing-spring), background var(--glass-duration-fast);
+}
+.search.glass-search:focus-within {
+  width: var(--glass-search-width-focus);
+}
+@media (max-width: 480px) {
+  .search.glass-search { flex: 1 1 100%; width: 100%; max-width: none; }
+  .search.glass-search:focus-within { width: 100%; }
+}
+
+.conn { white-space: nowrap; }
+
+@media (max-width: 768px) {
+  .topbar .glass-toolbar__content { flex-wrap: wrap; row-gap: 8px; }
+  .topbar .brand { flex: 1 1 auto; min-width: 0; }
+  .topbar .topbar-right { margin-left: auto; }
+  .topbar .brand-logo {
+    background: rgba(10, 40, 66, 0.58);
+    border-radius: 10px;
+    padding: 3px 5px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+  }
+}
+
+/* Buttons inside glass cards: flat fills (no glass on glass) */
+.btn-detail.glass-btn {
+  min-height: 34px;
+  min-width: auto;
+  padding: 7px 13px;
+  font-size: 12px;
+}
+.back-btn.glass-btn {
+  min-height: 38px;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+.banner-action.glass-btn {
+  min-height: 34px;
+  padding: 7px 14px;
+  font-size: 12px;
+}
+.node-card .btn-detail.glass-btn--plain { color: #2477B0; }
+body[data-appearance="dark"] .node-card .btn-detail.glass-btn--plain { color: #9FE6FF; }
+
+/* Readability on very transparent glass (tint 0.08) */
+body[data-glass-scheme="light"] .stat-label,
+body[data-glass-scheme="light"] .d-card-label { color: #0F2A40; }
+body[data-glass-scheme="dark"] .stat-label,
+body[data-glass-scheme="dark"] .d-card-label { color: #E8F6FF; }
+.topbar .brand-logo { flex: none; }

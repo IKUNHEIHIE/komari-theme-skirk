@@ -1,0 +1,24 @@
+{
+  "name": { "zh-CN": "丝柯克 · 浅蓝监控", "en": "Skirk · Ice Blue Monitor" },
+  "short": "Skirk",
+  "description": {
+    "zh-CN": "丝柯克主题 · 液态玻璃（Liquid Glass）设计系统：冰蓝 × 雪白，半透明磨砂、白色高光边、清透阴影，浅色与深色双模式，融入丝柯克壁纸与立绘。",
+    "en": "Skirk Liquid Glass design system: glacier blue x snow white, translucent frosted glass, white specular borders, airy shadows, light & dark modes, with Skirk artwork."
+  },
+  "version": "4.1.3",
+  "author": "CodeArts",
+  "url": "https://github.com/komari-monitor/komari",
+  "preview": "preview.png",
+  "configuration": {
+    "type": "managed",
+    "name": { "zh-CN": "丝柯克主题设置", "en": "Skirk Theme Settings" },
+    "data": [
+      { "name": { "zh-CN": "外观", "en": "Appearance" }, "type": "title" },
+      { "key": "accent", "name": { "zh-CN": "主色调", "en": "Accent" }, "type": "select", "options": "浅蓝,冰蓝亮,深蓝", "default": "浅蓝", "help": "浅蓝（丝柯克主题色，默认）/ 冰蓝亮 / 深蓝" },
+      { "key": "background_enabled", "name": { "zh-CN": "启用丝柯克壁纸", "en": "Skirk wallpaper" }, "type": "switch", "default": true, "help": "使用丝柯克横屏壁纸作为淡化的页面背景" },
+      { "key": "background_blur", "name": { "zh-CN": "背景模糊 (px)", "en": "Background blur" }, "type": "number", "default": 6 },
+      { "key": "background_overlay", "name": { "zh-CN": "背景遮罩 (0-100)", "en": "Background overlay" }, "type": "number", "default": 40 },
+      { "key": "show_sparkline", "name": { "zh-CN": "卡片显示 CPU 曲线", "en": "Show CPU sparkline" }, "type": "switch", "default": true }
+    ]
+  }
+}

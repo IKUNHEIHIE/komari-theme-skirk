@@ -1,0 +1,8 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# build artifacts
+*.bak
+node_modules/
+dist/assets/liquid-glass/*.bak
