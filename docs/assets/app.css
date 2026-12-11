@@ -3,9 +3,17 @@
    Style: Apple-like liquid glass — translucent frosted surfaces,
           white specular borders, airy shadows, artwork showing through.
    Palette: Skirk ice-blue (pale blue / glacier / snow white)
-   Typography: Noto Serif JP (display) + Noto Sans JP (body)
+   Typography: Alimama FangYuanTi VF (same webfont as boxmoe.com)
    Modes: Light (default) + Dark. Semantic tokens only.
    ============================================================ */
+
+@font-face {
+  font-family: "Alimama FangYuanTi";
+  src: url("fonts/alimama.woff2") format("woff2");
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   --bg: #EAF6FF;
@@ -57,8 +65,8 @@
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px;
   --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px;
 
-  --font-display: "Noto Serif JP", ui-serif, Georgia, "Songti SC", serif;
-  --font-sans: "Noto Sans JP", "Manrope", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: "Alimama FangYuanTi", "Microsoft JhengHei", Georgia, Times, "Microsoft YaHei", sans-serif;
+  --font-sans: "Alimama FangYuanTi", "Microsoft JhengHei", Georgia, Times, "Microsoft YaHei", sans-serif;
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);

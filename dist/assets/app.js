@@ -295,7 +295,7 @@
       <main id="view"></main>
       <footer class="footer">
         <span class="foot-brand">SKIRK <span class="sp">/</span> MONITOR</span>
-        <span>Powered by <a href="https://github.com/komari-monitor/komari" target="_blank" rel="noopener noreferrer">Komari Monitor</a> · Theme <a href="#" onclick="return false">Skirk</a> v4.1.3</span>
+        <span>Powered by <a href="https://github.com/komari-monitor/komari" target="_blank" rel="noopener noreferrer">Komari Monitor</a> · Theme <a href="#" onclick="return false">Skirk</a> v4.1.4</span>
       </footer>`;
     $("#refresh-btn").addEventListener("click", () => { if (state.mode === "demo") { demoTick++; onSnapshot(demoSnapshot(demoTick)); } else if (transport.ws && transport.ws.readyState === 1) transport.request(); else load(); });
     $("#appearance-btn").addEventListener("click", toggleAppearance);
@@ -373,7 +373,7 @@
               <span class="meta-sep">|</span>
               <span id="banner-date">—</span>
               <span class="meta-sep">|</span>
-              <span>SKIRK THEME / 4.1.3</span>
+              <span>SKIRK THEME / 4.1.4</span>
             </div>
           </div>
           <div class="banner-side">

@@ -17,6 +17,7 @@
 - 详情页：概览卡、实时资源、系统信息、CPU 趋势
 - 丝柯克壁纸背景 + 角色立绘 + 可切换角色小人
 - 实时数据：WebSocket `/api/clients`（2s），断线重连；无后端时自动演示模式
+- **字体**：阿里妈妈方圆体 VF（内置 `alimama.woff2`，与 boxmoe.com 同款）
 - 无障碍：`prefers-reduced-motion` / `prefers-reduced-transparency` / 高对比度回退
 
 ## 目录结构
@@ -41,7 +42,7 @@
 2. 在 Komari 后台「主题」上传 zip，或在服务器将 zip 解压到 `<数据目录>/theme/Skirk/`。
 3. 后台启用 `Skirk` 主题。
 
-> 主题名：`Skirk` · 版本：`4.1.3`
+> 主题名：`Skirk` · 版本：`4.1.4`
 
 ## 本地预览
 
@@ -55,7 +56,7 @@ python3 -m http.server 8123
 
 - [Liquid Glass Components](https://github.com/jcm-developer/liquid-glass-components) v2.1.0 · MIT
   - 使用其 `tokens.css`、`glass-surface/card/button/toolbar/search/segmented` 组件与 `liquid-glass.js`。
-- 字体：Noto Serif JP / Noto Sans JP / Manrope（Google Fonts）。
+- 字体：Alimama FangYuanTi VF（阿里妈妈方圆体，`dist/assets/fonts/alimama.woff2`，与 boxmoe.com 同款；版权归阿里巴巴 / 原作者，商用请确认授权）。
 
 ## 版权
 
