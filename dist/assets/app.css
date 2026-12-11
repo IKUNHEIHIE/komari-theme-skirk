@@ -537,7 +537,10 @@ body[data-appearance="dark"] .node-card:hover {
 .bar.warn > span { background: linear-gradient(120deg, #FBBF24, #F59E0B); }
 .bar.danger > span { background: linear-gradient(120deg, #FB7185, var(--danger)); }
 
-.nc-net { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 15px; padding-top: 13px; border-top: 1px solid rgba(255, 255, 255, 0.5); }
+.nc-net { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-top: 15px; padding-top: 13px; border-top: 1px solid rgba(255, 255, 255, 0.5); }
+.nc-net-block { display: flex; flex-direction: column; gap: 3px; }
+.nc-net-block--right { align-items: flex-end; text-align: right; }
+.nc-net-label { font-size: 10.5px; color: var(--muted); letter-spacing: 0.08em; font-weight: 600; margin-bottom: 1px; }
 .rate { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .rate strong { color: var(--text); font-weight: 700; }
 .rate svg { width: 14px; height: 14px; }
