@@ -494,6 +494,13 @@ body[data-appearance="dark"] .node-card:hover {
   background: linear-gradient(135deg, #A5E4FF 0%, #6CC8FF 45%, #4AA8E8 100%);
   box-shadow: 0 8px 20px -10px rgba(74, 168, 232, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
+.nc-avatar--os {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6px 16px -10px rgba(30, 80, 130, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.nc-avatar--os img { width: 26px; height: 26px; object-fit: contain; display: block; }
+body[data-appearance="dark"] .nc-avatar--os { background: rgba(255, 255, 255, 0.9); }
 .nc-title-wrap { min-width: 0; flex: 1; }
 .nc-title {
   border: 0; background: transparent; color: var(--text); cursor: pointer;

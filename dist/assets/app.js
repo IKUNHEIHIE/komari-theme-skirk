@@ -295,7 +295,7 @@
       <main id="view"></main>
       <footer class="footer">
         <span class="foot-brand">SKIRK <span class="sp">/</span> MONITOR</span>
-        <span>Powered by <a href="https://github.com/komari-monitor/komari" target="_blank" rel="noopener noreferrer">Komari Monitor</a> · Theme <a href="#" onclick="return false">Skirk</a> v4.1.5</span>
+        <span>Powered by <a href="https://github.com/komari-monitor/komari" target="_blank" rel="noopener noreferrer">Komari Monitor</a> · Theme <a href="#" onclick="return false">Skirk</a> v4.1.6</span>
       </footer>`;
     $("#refresh-btn").addEventListener("click", () => { if (state.mode === "demo") { demoTick++; onSnapshot(demoSnapshot(demoTick)); } else if (transport.ws && transport.ws.readyState === 1) transport.request(); else load(); });
     $("#appearance-btn").addEventListener("click", toggleAppearance);
@@ -373,7 +373,7 @@
               <span class="meta-sep">|</span>
               <span id="banner-date">—</span>
               <span class="meta-sep">|</span>
-              <span>SKIRK THEME / 4.1.5</span>
+              <span>SKIRK THEME / 4.1.6</span>
             </div>
           </div>
           <div class="banner-side">
@@ -535,6 +535,34 @@
     </div>`;
   }
 
+  const OS_LOGOS = [
+    { re: /windows/i, slug: "windows", name: "Windows" },
+    { re: /mac\s?os|darwin|os\s?x/i, slug: "apple", name: "macOS" },
+    { re: /freebsd/i, slug: "freebsd", name: "FreeBSD" },
+    { re: /kali/i, slug: "kalilinux", name: "Kali Linux" },
+    { re: /deepin/i, slug: "deepin", name: "Deepin" },
+    { re: /ubuntu/i, slug: "ubuntu", name: "Ubuntu" },
+    { re: /debian/i, slug: "debian", name: "Debian" },
+    { re: /almalinux|alma\s?linux/i, slug: "almalinux", name: "AlmaLinux" },
+    { re: /rocky/i, slug: "rockylinux", name: "Rocky Linux" },
+    { re: /centos/i, slug: "centos", name: "CentOS" },
+    { re: /fedora/i, slug: "fedora", name: "Fedora" },
+    { re: /arch/i, slug: "archlinux", name: "Arch Linux" },
+    { re: /alpine/i, slug: "alpinelinux", name: "Alpine Linux" },
+    { re: /open\s?suse|suse/i, slug: "opensuse", name: "openSUSE" },
+    { re: /red\s?hat|rhel/i, slug: "redhat", name: "Red Hat" },
+    { re: /linux/i, slug: "linux", name: "Linux" },
+  ];
+
+  function osLogo(n) {
+    const text = [n.os, n.kernel_version, n.arch].filter(Boolean).join(" ").toLowerCase();
+    const hit = OS_LOGOS.find(x => x.re.test(text));
+    if (hit) {
+      return `<span class="nc-avatar nc-avatar--os" role="img" aria-label="${hit.name}" title="${hit.name}"><img src="${ASSET}os-icons/${hit.slug}.svg" alt="${hit.name}" loading="lazy" /></span>`;
+    }
+    return `<span class="nc-avatar" aria-hidden="true">${esc((n.name || "?").trim().charAt(0))}</span>`;
+  }
+
   function nodeCard(n) {
     const { st, r, cpu, ram, disk } = nodeStats(n);
     const prev = state.prevStats.get(n.uuid) || {};
@@ -545,7 +573,7 @@
     const spark = (state.theme.show_sparkline !== false && st === "online") ? sparkline(state.samples.get(n.uuid) || []) : "";
     return `<article class="node-card glass-card glass-sheen ${st}" data-node="${esc(n.uuid)}">
       <div class="nc-head">
-        <span class="nc-avatar" aria-hidden="true">${esc((n.name || "?").trim().charAt(0))}</span>
+${osLogo(n)}
         <div class="nc-title-wrap">
           <button class="nc-title" data-detail="${esc(n.uuid)}" title="${esc(n.name)}">${esc(n.name)}</button>
           <div class="nc-sub">${flag(n)} ${esc([n.os, n.virtualization].filter(Boolean).join(" · ") || "系统信息待上报")}</div>
