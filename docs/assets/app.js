@@ -62,6 +62,7 @@
     up: S('<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>'),
     down: S('<path d="M12 5v14"/><path d="M18 13l-6 6-6-6"/>'),
     clock: S('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    calendar: S('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>'),
     chevron: S('<path d="M9 6l6 6-6 6"/>'),
     gear: S('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>'),
     sun: S('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
@@ -295,7 +296,7 @@
       <main id="view"></main>
       <footer class="footer">
         <span class="foot-brand">SKIRK <span class="sp">/</span> MONITOR</span>
-        <span>Powered by <a href="https://github.com/komari-monitor/komari" target="_blank" rel="noopener noreferrer">Komari Monitor</a> · Theme <a href="#" onclick="return false">Skirk</a> v4.1.6</span>
+        <span>Powered by <a href="https://github.com/komari-monitor/komari" target="_blank" rel="noopener noreferrer">Komari Monitor</a> · Theme <a href="#" onclick="return false">Skirk</a> v4.1.7</span>
       </footer>`;
     $("#refresh-btn").addEventListener("click", () => { if (state.mode === "demo") { demoTick++; onSnapshot(demoSnapshot(demoTick)); } else if (transport.ws && transport.ws.readyState === 1) transport.request(); else load(); });
     $("#appearance-btn").addEventListener("click", toggleAppearance);
@@ -373,7 +374,7 @@
               <span class="meta-sep">|</span>
               <span id="banner-date">—</span>
               <span class="meta-sep">|</span>
-              <span>SKIRK THEME / 4.1.6</span>
+              <span>SKIRK THEME / 4.1.7</span>
             </div>
           </div>
           <div class="banner-side">
@@ -563,9 +564,33 @@
     return `<span class="nc-avatar" aria-hidden="true">${esc((n.name || "?").trim().charAt(0))}</span>`;
   }
 
+  function remaining(n) {
+    if (!n.expired_at) return { text: "长期", state: "none", title: "未设置到期时间" };
+    const t = Date.parse(n.expired_at);
+    if (!Number.isFinite(t)) return { text: "—", state: "none", title: "到期时间未知" };
+    const diff = t - Date.now();
+    const date = new Date(t).toLocaleDateString("zh-CN");
+    if (diff <= 0) return { text: "已到期", state: "expired", title: `到期：${date}` };
+    const days = Math.floor(diff / 86400000);
+    let text;
+    if (days >= 365) {
+      const y = Math.floor(days / 365);
+      const m = Math.floor((days % 365) / 30);
+      text = `剩余 ${y} 年${m ? ` ${m} 月` : ""}`;
+    } else if (days >= 30) {
+      const m = Math.floor(days / 30);
+      const d = days % 30;
+      text = `剩余 ${m} 月${d ? ` ${d} 天` : ""}`;
+    } else {
+      text = `剩余 ${days} 天`;
+    }
+    return { text, state: days < 7 ? "urgent" : "ok", title: `到期：${date}` };
+  }
+
   function nodeCard(n) {
     const { st, r, cpu, ram, disk } = nodeStats(n);
     const prev = state.prevStats.get(n.uuid) || {};
+    const rem = remaining(n);
     const statusTxt = st === "online" ? "在线" : st === "offline" ? "离线" : "待更新";
     const cpuSub = r?.load ? `${(numeric(r.load.load1) ?? 0).toFixed(2)}` : "";
     const memSub = r ? `${bytes(r.ram?.used)} / ${bytes(capacity(r.ram?.total, n.mem_total))}` : bytes(n.mem_total);
@@ -604,7 +629,10 @@ ${osLogo(n)}
       </div>
       ${spark}
       <div class="nc-foot">
-        <span class="uptime">${ic("clock")}${st === "online" ? uptime(r?.uptime) : "—"}</span>
+        <div class="nc-foot-info">
+          <span class="uptime">${ic("clock")}${st === "online" ? uptime(r?.uptime) : "—"}</span>
+          <span class="remain ${rem.state}" title="${esc(rem.title)}">${ic("calendar")}${esc(rem.text)}</span>
+        </div>
         <button class="btn-detail glass-btn glass-btn--plain" data-detail="${esc(n.uuid)}">详细监控${ic("chevron")}</button>
       </div>
     </article>`;
