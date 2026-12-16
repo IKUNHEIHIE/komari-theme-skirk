@@ -59,9 +59,6 @@ jobs:
     needs: verify
     if: >-
       (github.event_name == 'push' && github.ref_type == 'tag') ||
-      (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-       github.event.before == '53ef36e22167ab7a71c83cef71988e92219ebbdd' &&
-       needs.verify.outputs.version == '5.3.0') ||
       (github.event_name == 'workflow_dispatch' && inputs.draft && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -79,13 +76,10 @@ jobs:
           sha256sum -c Skirk.zip.sha256
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             options=(--verify-tag)
-          elif [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            echo '3633d973f9e1e732f02ea16fb6de1a79c5b08aae1bcf72a7f4230bca44cf693f  Skirk.zip' | sha256sum -c -
-            options=(--target "$GITHUB_SHA" --latest)
           else
             options=(--draft --target "$GITHUB_SHA")
           fi
           gh release create "v$VERSION" Skirk.zip Skirk.zip.sha256 \
             --repo "$GITHUB_REPOSITORY" "${options[@]}" \
             --title "丝柯克 · 星渊 $VERSION" \
-            --notes "请下载 Skirk.zip 并在 Komari 后台上传。安装说明和第三方素材许可见包内 INSTALL.md 和 THIRD_PARTY.md。[更新记录](https://github.com/$GITHUB_REPOSITORY/blob/v$VERSION/CHANGELOG.md) · [在线演示](https://ikunheihie.github.io/komari-theme-skirk/)"
+            --notes "请下载 Skirk.zip 并在 Komari 后台上传。安装说明和第三方素材许可见包内 INSTALL.md 和 THIRD_PARTY.md。[更新记录](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/CHANGELOG.md) · [在线演示](https://ikunheihie.github.io/komari-theme-skirk/)"
