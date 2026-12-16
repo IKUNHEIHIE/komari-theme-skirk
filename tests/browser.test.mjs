@@ -192,14 +192,22 @@ test('realtime readings reuse DOM, defer offscreen work and reset presence on re
 
 test('touch swipe, groups, status and reduced motion', async (t) => {
   const { page: p } = await open(t, { mobile: true });
-  await p.evaluate(() =>
-    scrollTo(0, document.querySelector('.nodes-toolbar').getBoundingClientRect().top + scrollY - 110),
-  );
+  // Let the first card settle and confirm the hit target before sending real touch input.
+  await p.evaluate(() => document.fonts.ready);
+  const card = p.locator('#nodes-grid .node-card').first();
+  await card.scrollIntoViewIfNeeded();
+  const position = { x: 260, y: 120 };
+  await card.click({ position, trial: true });
+  const box = await card.boundingBox();
+  const y = box.y + position.y;
   const cd = await p.context().newCDPSession(p);
-  const touch = (type, x) =>
-    cd.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y: 480, id: 1 }] : [] });
-  await touch('touchStart', 320);
-  for (const x of [291, 240, 112]) await touch('touchMove', x);
+  const touch = (type, offset) =>
+    cd.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: offset == null ? [] : [{ x: box.x + position.x - offset, y, id: 1 }],
+    });
+  await touch('touchStart', 0);
+  for (const offset of [29, 80, 208]) await touch('touchMove', offset);
   await p.waitForSelector('.slide-copy', { state: 'attached' });
   await touch('touchEnd');
   await p.waitForSelector('.slide-copy', { state: 'detached' });
