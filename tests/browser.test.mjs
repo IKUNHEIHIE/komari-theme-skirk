@@ -217,6 +217,11 @@ test('touch swipe, groups, status and reduced motion', async (t) => {
 
 test('mobile Pages preview uses demo data, local phases, pet interactions and deep links', async (t) => {
   const { page: p, requests, connections, start } = await open(t, { preview: true, mobile: true });
+  // A demo with identical timestamps collapses the initial chart into a vertical line.
+  await p.waitForFunction(() => {
+    const path = document.querySelector('#mini-cpu path');
+    return path && new Set(path.getAttribute('d').match(/[ML][0-9.]+/g).map(point => point.slice(1))).size >= 25;
+  });
   for (const [hour, phase] of [
     [4, 'night'],
     [5, 'dawn'],

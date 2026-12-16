@@ -44,11 +44,11 @@ function setConn(s) {
 }
 
 /* ---------------- snapshot handling ---------------- */
-function onSnapshot(snap) {
+function onSnapshot(snap, sampledAt = Date.now()) {
   if (state.connection === 'live') onPresence(snap.online);
   state.online = snap.online;
   state.reports = snap.reports;
-  state.lastUpdate = Date.now();
+  state.lastUpdate = sampledAt;
   historyPoints.push(measure());
   if (historyPoints.length > 90) historyPoints.shift();
   for (const n of state.nodes) {
@@ -111,10 +111,9 @@ function startDemo() {
   applyTheme();
   state.nodes = demoNodes();
   state.connection = 'demo';
-  for (let t = -30; t < 0; t++) {
-    onSnapshot(demoSnapshot(t));
-  } // seed sparkline history
-  onSnapshot(demoSnapshot(0));
+  // Spread the example history across one minute, like the live 2s poll.
+  const now = Date.now();
+  for (let t = -30; t <= 0; t++) onSnapshot(demoSnapshot(t), now + t * 2000);
   demoTimer = setInterval(() => {
     if (!document.hidden) {
       demoTick++;

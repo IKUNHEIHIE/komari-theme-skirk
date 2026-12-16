@@ -1,13 +1,29 @@
 name: Skirk theme
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Prepare a draft release for the verified main branch
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    outputs:
+      version: ${{ steps.bundle.outputs.version }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -19,8 +35,51 @@ jobs:
         run: |
           git diff --exit-code --stat -- dist docs
           test -z "$(git ls-files --others --exclude-standard -- dist docs)"
-      - run: python3 scripts/package.py
+      - name: Verify and stage the installable package
+        id: bundle
+        run: |
+          python3 scripts/package.py
+          version=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          mkdir -p release/market
+          cd release
+          sha256sum -c "Skirk-$version.zip.sha256"
+          cp "Skirk-$version.zip" market/Skirk.zip
+          cd market
+          sha256sum Skirk.zip > Skirk.zip.sha256
       - uses: actions/upload-artifact@v6
         with:
           name: Skirk
-          path: release/Skirk-*.zip
+          path: release/market/
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    needs: verify
+    if: >-
+      (github.event_name == 'push' && github.ref_type == 'tag') ||
+      (github.event_name == 'workflow_dispatch' && inputs.draft && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: Skirk
+      - name: Create release from verified files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          sha256sum -c Skirk.zip.sha256
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            options=(--verify-tag)
+          else
+            options=(--draft --target "$GITHUB_SHA")
+          fi
+          gh release create "v$VERSION" Skirk.zip Skirk.zip.sha256 \
+            --repo "$GITHUB_REPOSITORY" "${options[@]}" \
+            --title "丝柯克 · 星渊 $VERSION" \
+            --notes "请下载 Skirk.zip 并在 Komari 后台上传。安装说明和第三方素材许可见包内 INSTALL.md 和 THIRD_PARTY.md。[更新记录](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/CHANGELOG.md) · [在线演示](https://ikunheihie.github.io/komari-theme-skirk/)"

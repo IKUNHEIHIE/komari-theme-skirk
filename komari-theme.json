@@ -1,13 +1,10 @@
 {
-  "name": { "zh-CN": "丝柯克 · 星渊", "en": "Skirk · Starfall" },
+  "name": "丝柯克 · 星渊",
   "short": "Skirk",
-  "description": {
-    "zh-CN": "丝柯克主题 · 液态玻璃（Liquid Glass）设计系统：冰蓝 × 雪白，半透明磨砂、白色高光边、清透阴影，按当地时间切换晨曦、白昼、晚霞和星夜四种外观，融入丝柯克壁纸与立绘。",
-    "en": "Skirk Liquid Glass design system: glacier blue x snow white, translucent frosted glass, white specular borders, airy shadows, four time-based palettes, with Skirk artwork."
-  },
-  "version": "5.2.1",
-  "author": "CodeArts",
-  "url": "https://github.com/komari-monitor/komari",
+  "description": "Komari 液态玻璃主题。晨曦、白昼、晚霞、星夜随当地时间切换，支持节点分组滑动、实时资源与流量图表、互动看板娘。",
+  "version": "5.3.0",
+  "author": "IKUNHEIHIE",
+  "url": "https://github.com/IKUNHEIHIE/komari-theme-skirk",
   "preview": "preview.png",
   "configuration": {
     "type": "managed",
