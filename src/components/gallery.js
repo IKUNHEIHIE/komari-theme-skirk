@@ -42,7 +42,7 @@ function heroMarkup() {
     <div class="sky-picture"></div><div class="sky-mist"></div><div class="sky-dust"></div>
     <div class="sky-text">
       <div class="kicker">${ic('crystal')} SKIRK MONITOR <i></i></div>
-      <h1>星海无声，<em>万物有讯。</em></h1>
+      <h1>希望你<em>快乐每一天！</em></h1>
       <p>深渊之上，守望每一次心跳。</p>
       <div class="gallery">
         <button id="sky-prev" aria-label="上一张">${ic('back')}</button>
