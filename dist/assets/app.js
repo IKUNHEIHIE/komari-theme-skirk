@@ -273,10 +273,17 @@
   }
 
   /* ---------------- topbar / shell ---------------- */
+  // Enhancement only. The native controls also work without the ES module.
+  const pane = '<skirk-lens aria-hidden="true" backdrop="#bg-wallpaper"></skirk-lens>';
+  const rail = '<skirk-lens aria-hidden="true" backdrop="#bg-wallpaper" rail></skirk-lens>';
+  function action(label, backdrop = "") {
+    return `<skirk-lens aria-hidden="true" elastic ${backdrop ? 'backdrop="' + backdrop + '"' : ''}></skirk-lens><span class="action-label">${label}</span>`;
+  }
+
   function buildShell() {
     const app = $("#app");
     app.innerHTML = `
-      <header class="topbar glass-toolbar" role="banner" data-refract>
+      <header class="topbar glass-toolbar" role="banner">${pane}
         <nav class="glass-toolbar__content" aria-label="站点导航">
           <div class="brand">
             <img class="brand-logo" src="${ASSET}logo.svg" alt="SKIRK" />
@@ -287,21 +294,20 @@
           </div>
           <div class="topbar-right glass-toolbar__actions">
             <span class="conn" id="conn" data-state="connecting"><i class="dot"></i><span id="conn-text">正在连接</span></span>
-            <button class="icon-btn glass-toolbar__btn" id="appearance-btn" title="切换明暗模式" aria-label="切换明暗模式">${ic(state.appearance === "dark" ? "sun" : "moon")}</button>
-            <button class="icon-btn glass-toolbar__btn" id="refresh-btn" title="立即刷新" aria-label="立即刷新">${ic("refresh")}</button>
-            <a class="icon-btn glass-toolbar__btn" href="/admin" title="后台管理" aria-label="后台管理">${ic("gear")}</a>
+            <button class="icon-btn glass-toolbar__btn" id="appearance-btn" title="切换明暗模式" aria-label="切换明暗模式">${action(ic(state.appearance === "dark" ? "sun" : "moon"))}</button>
+            <button class="icon-btn glass-toolbar__btn" id="refresh-btn" title="立即刷新" aria-label="立即刷新">${action(ic("refresh"))}</button>
+            <a class="icon-btn glass-toolbar__btn" href="/admin" title="后台管理" aria-label="后台管理">${action(ic("gear"))}</a>
           </div>
         </nav>
       </header>
       <main id="view"></main>
       <footer class="footer">
         <span class="foot-brand">SKIRK <span class="sp">/</span> MONITOR</span>
-        <span>Powered by <a href="https://github.com/komari-monitor/komari" target="_blank" rel="noopener noreferrer">Komari Monitor</a> · Theme <a href="#" onclick="return false">Skirk</a> v4.1.7</span>
+        <span>Powered by <a href="https://github.com/komari-monitor/komari" target="_blank" rel="noopener noreferrer">Komari Monitor</a> · Theme <a href="#" onclick="return false">Skirk</a> v4.2.0</span>
       </footer>`;
     $("#refresh-btn").addEventListener("click", () => { if (state.mode === "demo") { demoTick++; onSnapshot(demoSnapshot(demoTick)); } else if (transport.ws && transport.ws.readyState === 1) transport.request(); else load(); });
     $("#appearance-btn").addEventListener("click", toggleAppearance);
     generateDecor();
-    if (window.LiquidGlass) window.LiquidGlass.init();
   }
 
   function generateDecor() {
@@ -353,7 +359,7 @@
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", state.appearance === "dark" ? "#0B1B2A" : "#EAF6FF");
     const btn = $("#appearance-btn");
-    if (btn) btn.innerHTML = ic(state.appearance === "dark" ? "sun" : "moon");
+    if (btn) btn.querySelector(".action-label").innerHTML = ic(state.appearance === "dark" ? "sun" : "moon");
   }
   function toggleAppearance() { applyAppearance(state.appearance === "dark" ? "light" : "dark"); }
 
@@ -374,21 +380,21 @@
               <span class="meta-sep">|</span>
               <span id="banner-date">—</span>
               <span class="meta-sep">|</span>
-              <span>SKIRK THEME / 4.1.7</span>
+              <span>SKIRK THEME / 4.2.0</span>
             </div>
           </div>
           <div class="banner-side">
             <img class="banner-chibi" id="banner-chibi" src="${ASSET}chibi-1.png" alt="丝柯克" />
-            <button class="banner-action glass-btn glass-btn--sm" id="banner-action" type="button" data-glass-scheme="dark">${ic("refresh")}换个伙伴</button>
+            <button class="banner-action glass-btn glass-btn--sm" id="banner-action" type="button" data-glass-scheme="dark">${action(ic("refresh") + "换个伙伴", ".banner-bg")}</button>
           </div>
           <span class="banner-tag">ABYSS / 01</span>
         </div>
       </section>
       <div class="stat-grid stat-grid-banner">
-        <div class="stat glass-card"><div class="stat-label">在线节点</div><div class="stat-value" id="stat-online">—<small id="stat-total"></small></div><div class="stat-sub">在线 / 全部</div></div>
-        <div class="stat glass-card"><div class="stat-label">平均 CPU</div><div class="stat-value" id="stat-cpu">—</div><div class="stat-sub">在线节点均值</div></div>
-        <div class="stat glass-card"><div class="stat-label">实时网络速率</div><div class="stat-split"><span>↓ 下行 <strong id="stat-down">—</strong></span><span>↑ 上行 <strong id="stat-up">—</strong></span></div></div>
-        <div class="stat glass-card"><div class="stat-label">累计流量</div><div class="stat-split"><span>↑ 上行 <strong id="stat-traffic-up">—</strong></span><span>↓ 下行 <strong id="stat-traffic-down">—</strong></span></div></div>
+        <div class="stat glass-card">${pane}<div class="stat-label">在线节点</div><div class="stat-value" id="stat-online">—<small id="stat-total"></small></div><div class="stat-sub">在线 / 全部</div></div>
+        <div class="stat glass-card">${pane}<div class="stat-label">平均 CPU</div><div class="stat-value" id="stat-cpu">—</div><div class="stat-sub">在线节点均值</div></div>
+        <div class="stat glass-card">${pane}<div class="stat-label">实时网络速率</div><div class="stat-split"><span>↓ 下行 <strong id="stat-down">—</strong></span><span>↑ 上行 <strong id="stat-up">—</strong></span></div></div>
+        <div class="stat glass-card">${pane}<div class="stat-label">累计流量</div><div class="stat-split"><span>↑ 上行 <strong id="stat-traffic-up">—</strong></span><span>↓ 下行 <strong id="stat-traffic-down">—</strong></span></div></div>
       </div>
       <div class="section-head">
         <div>
@@ -397,15 +403,15 @@
         </div>
       </div>
       <div class="nodes-toolbar">
-        <div class="search glass-search" role="search" data-refract>
+        <div class="search glass-search" role="search">${pane}
           <svg class="glass-search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
           <input class="glass-search__input" id="search-input" type="search" placeholder="搜索节点 / 地区 / 系统" aria-label="搜索节点" />
         </div>
-        <div class="seg glass-segmented" id="group-seg" role="radiogroup" aria-label="节点分组">
+        <div class="seg glass-segmented" id="group-seg" role="radiogroup" aria-label="节点分组">${rail}
           <button class="glass-segmented__option active" data-group="all" role="radio" aria-checked="true">全部</button>
           ${groups.map(g => `<button class="glass-segmented__option" data-group="${esc(g)}" role="radio" aria-checked="false">${esc(g)}</button>`).join("")}
         </div>
-        <div class="seg glass-segmented" id="status-seg" role="radiogroup" aria-label="在线状态">
+        <div class="seg glass-segmented" id="status-seg" role="radiogroup" aria-label="在线状态">${rail}
           <button class="glass-segmented__option active" data-status="all" role="radio" aria-checked="true">状态</button>
           <button class="glass-segmented__option" data-status="online" role="radio" aria-checked="false">在线</button>
           <button class="glass-segmented__option" data-status="offline" role="radio" aria-checked="false">离线</button>
@@ -415,7 +421,6 @@
     $("#view").innerHTML = body;
     bindListEvents();
     updateList();
-    if (window.LiquidGlass) window.LiquidGlass.init();
   }
 
   let chibiIndex = 0;
@@ -429,6 +434,16 @@
     const ba = $("#banner-action");
     if (ba) ba.addEventListener("click", cycleChibi);
     const search = $("#search-input");
+    search.value = state.filter.q;
+    for (const key of ["group", "status"]) {
+      const options = $$("#" + key + "-seg button");
+      if (!options.some(b => b.dataset[key] === state.filter[key])) state.filter[key] = "all";
+      for (const b of options) {
+        const checked = b.dataset[key] === state.filter[key];
+        b.classList.toggle("active", checked);
+        b.setAttribute("aria-checked", String(checked));
+      }
+    }
     search.addEventListener("input", e => { state.filter.q = e.target.value.trim(); updateGrid(); });
     $("#group-seg").addEventListener("click", e => {
       const b = e.target.closest("button[data-group]"); if (!b) return;
@@ -442,8 +457,12 @@
       $$("#status-seg button").forEach(x => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-checked", on ? "true" : "false"); });
       updateGrid();
     });
+  }
+
+  function bindSearchKey() {
     document.addEventListener("keydown", e => {
-      if (e.key === "/" && state.route.name === "list" && document.activeElement !== search) { e.preventDefault(); search.focus(); }
+      const search = $("#search-input");
+      if (e.key === "/" && search && document.activeElement !== search) { e.preventDefault(); search.focus(); }
     });
   }
 
@@ -506,7 +525,13 @@
         tpl.innerHTML = nodeCard(list[i]).trim();
         const fresh = tpl.content.firstElementChild;
         card.className = fresh.className;
-        card.innerHTML = fresh.innerHTML;
+        // Keep both the optical surfaces and keyboard focus across live updates.
+        for (const selector of [".status", ".nc-metrics", ".nc-net", ".nc-foot-info"]) {
+          card.querySelector(selector).replaceWith(fresh.querySelector(selector));
+        }
+        card.querySelector(".spark")?.remove();
+        const spark = fresh.querySelector(".spark");
+        if (spark) card.querySelector(".nc-foot").before(spark);
       });
       animateBars(grid);
     } else {
@@ -596,7 +621,7 @@
     const memSub = r ? `${bytes(r.ram?.used)} / ${bytes(capacity(r.ram?.total, n.mem_total))}` : bytes(n.mem_total);
     const diskSub = r ? `${bytes(r.disk?.used)} / ${bytes(capacity(r.disk?.total, n.disk_total))}` : bytes(n.disk_total);
     const spark = (state.theme.show_sparkline !== false && st === "online") ? sparkline(state.samples.get(n.uuid) || []) : "";
-    return `<article class="node-card glass-card glass-sheen ${st}" data-node="${esc(n.uuid)}">
+    return `<article class="node-card glass-card glass-sheen ${st}" data-node="${esc(n.uuid)}">${pane}
       <div class="nc-head">
 ${osLogo(n)}
         <div class="nc-title-wrap">
@@ -633,7 +658,7 @@ ${osLogo(n)}
           <span class="uptime">${ic("clock")}${st === "online" ? uptime(r?.uptime) : "—"}</span>
           <span class="remain ${rem.state}" title="${esc(rem.title)}">${ic("calendar")}${esc(rem.text)}</span>
         </div>
-        <button class="btn-detail glass-btn glass-btn--plain" data-detail="${esc(n.uuid)}">详细监控${ic("chevron")}</button>
+        <button class="btn-detail glass-btn glass-btn--plain" data-detail="${esc(n.uuid)}">${action("详细监控" + ic("chevron"))}</button>
       </div>
     </article>`;
   }
@@ -641,12 +666,12 @@ ${osLogo(n)}
   /* ---------------- detail view ---------------- */
   function renderDetail(uuid) {
     const n = state.nodes.find(x => x.uuid === uuid);
-    if (!n) { const v = $("#view"); if (v) v.innerHTML = `<div class="detail"><div class="detail-top"><button class="back-btn glass-btn glass-btn--plain glass-btn--sm" data-back>${ic("back")}返回</button></div><div class="empty-state"><h3>节点不存在</h3></div></div>`; return; }
+    if (!n) { const v = $("#view"); if (v) v.innerHTML = `<div class="detail"><div class="detail-top"><button class="back-btn glass-btn glass-btn--plain glass-btn--sm" data-back>${action(ic("back") + "返回", "#bg-wallpaper")}</button></div><div class="empty-state"><h3>节点不存在</h3></div></div>`; return; }
     const { st } = nodeStats(n);
     const statusTxt = st === "online" ? "在线" : st === "offline" ? "离线" : "待更新";
     $("#view").innerHTML = `<section class="detail" data-detail-root="${esc(uuid)}">
       <div class="detail-top">
-        <button class="back-btn glass-btn glass-btn--plain glass-btn--sm" data-back>${ic("back")}返回总览</button>
+        <button class="back-btn glass-btn glass-btn--plain glass-btn--sm" data-back>${action(ic("back") + "返回总览", "#bg-wallpaper")}</button>
         <div class="detail-title"><span class="flag">${flag(n)}</span><h1>${esc(n.name)}</h1><span class="status ${st}" id="d-status"><i class="dot"></i>${statusTxt}</span></div>
       </div>
       <div class="d-badges">
@@ -658,12 +683,12 @@ ${osLogo(n)}
       </div>
       <div class="d-cards" id="d-cards"></div>
       <div class="panels">
-        <div class="panel glass-card">
+        <div class="panel glass-card">${pane}
           <h3 class="panel-title">实时资源</h3>
           <div class="detail-metrics" id="d-metrics"></div>
           <div class="detail-spark" id="d-spark"></div>
         </div>
-        <div class="panel glass-card">
+        <div class="panel glass-card">${pane}
           <h3 class="panel-title">系统信息</h3>
           <div class="info-grid">
             ${infoRow("CPU 型号", n.cpu_name)}
@@ -704,12 +729,17 @@ ${osLogo(n)}
       ["连接数", r?.connections ? String((numeric(r.connections.tcp) || 0) + (numeric(r.connections.udp) || 0)) : "—", false],
     ];
     const cEl = $("#d-cards");
-    if (cEl) cEl.innerHTML = cards.map(([l, v, acc]) => {
+    if (cEl && !cEl.children.length) {
+      cEl.innerHTML = cards.map(([l]) => `<div class="d-card glass-card">${pane}<div class="d-card-label">${l}</div><div class="d-card-value"></div></div>`).join("");
+    }
+    if (cEl) cards.forEach(([, v, acc], i) => {
       const inner = (v && typeof v === "object")
         ? `<span class="d-split"><span>↑ 上行 ${esc(v.up)}</span><span>↓ 下行 ${esc(v.down)}</span></span>`
         : esc(v);
-      return `<div class="d-card glass-card"><div class="d-card-label">${l}</div><div class="d-card-value ${acc ? "accent" : ""}">${inner}</div></div>`;
-    }).join("");
+      const value = cEl.children[i].querySelector(".d-card-value");
+      value.classList.toggle("accent", acc);
+      value.innerHTML = inner;
+    });
 
     const mEl = $("#d-metrics");
     if (mEl) {
@@ -753,6 +783,7 @@ ${osLogo(n)}
 
   /* ---------------- events ---------------- */
   function bindGlobal() {
+    bindSearchKey();
     document.addEventListener("click", e => {
       const d = e.target.closest("[data-detail]");
       if (d) { navigate(d.dataset.detail); return; }
@@ -762,8 +793,8 @@ ${osLogo(n)}
       const card = e.target && e.target.closest ? e.target.closest(".node-card") : null;
       if (!card) return;
       const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", (e.clientX - r.left).toFixed(0) + "px");
-      card.style.setProperty("--my", (e.clientY - r.top).toFixed(0) + "px");
+      card.style.setProperty("--glass-mx", (e.clientX - r.left).toFixed(0) + "px");
+      card.style.setProperty("--glass-my", (e.clientY - r.top).toFixed(0) + "px");
     }, { passive: true });
     window.addEventListener("popstate", () => { state.route = parseRoute(); if (state.route.name === "detail") renderDetail(state.route.uuid); else renderList(); });
   }
