@@ -60,7 +60,7 @@ jobs:
     if: >-
       (github.event_name == 'push' && github.ref_type == 'tag') ||
       (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-       github.event.before == '86497fe6ad92f1d417d1c0ef420355bf63b3d4a3' &&
+       github.event.before == '53ef36e22167ab7a71c83cef71988e92219ebbdd' &&
        needs.verify.outputs.version == '5.3.0') ||
       (github.event_name == 'workflow_dispatch' && inputs.draft && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
@@ -81,7 +81,7 @@ jobs:
             options=(--verify-tag)
           elif [[ "$GITHUB_EVENT_NAME" == push ]]; then
             echo '3633d973f9e1e732f02ea16fb6de1a79c5b08aae1bcf72a7f4230bca44cf693f  Skirk.zip' | sha256sum -c -
-            options=(--target 86497fe6ad92f1d417d1c0ef420355bf63b3d4a3 --latest)
+            options=(--target "$GITHUB_SHA" --latest)
           else
             options=(--draft --target "$GITHUB_SHA")
           fi
