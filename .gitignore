@@ -6,3 +6,5 @@ Thumbs.db
 *.bak
 node_modules/
 dist/assets/liquid-glass/*.bak
+release/
+test-results/

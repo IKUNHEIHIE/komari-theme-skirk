@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>Komari Monitor</title>
+<meta name="description" content="A simple server monitor tool." />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#EAF6FF" />
+<link rel="icon" type="image/svg+xml" href="{{base}}favicon.svg" />
+<link rel="preload" href="{{base}}fonts/{{core}}" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="{{base}}theme.css" />
+<link rel="modulepreload" href="{{base}}app.js" />
+<link rel="preload" href="{{base}}{{banner}}" as="image" />
+</head>
+<body data-appearance="light" data-accent="浅蓝" data-glass-scheme="light">
+<script>{{daylight}}</script>
+<div class="bg-layer" id="bg-layer" aria-hidden="true">
+  <div class="bg-wallpaper" id="bg-wallpaper"></div>
+  <div class="bg-aurora"></div>
+  <div class="bg-petals" id="bg-petals"></div>
+  <div class="bg-stars" id="bg-stars"></div>
+  <div class="meteors"></div>
+  <div class="bg-vignette"></div>
+</div>
+
+<div id="app" class="app"></div>
+
+<div id="boot" class="boot" role="status" aria-label="正在启动">
+  <img class="boot-logo" src="{{base}}logo.svg" alt="SKIRK" />
+  <div class="boot-bar"><span></span></div>
+  <p class="boot-text">正在唤醒星灵…</p>
+</div>
+
+<noscript><div class="noscript">请启用 JavaScript 以使用「丝柯克 · 液态玻璃监控」主题。</div></noscript>
+<script type="module" src="{{base}}app.js"></script>
+</body>
+</html>
