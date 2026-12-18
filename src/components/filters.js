@@ -1,7 +1,7 @@
 import { state } from '../core/store.js';
 import { ic, pane, rail } from './icons.js';
 import { esc } from '../core/format.js';
-import { $, $$, reduce } from '../core/ui.js';
+import { $, $$, mobile, reduce } from '../core/ui.js';
 import { updateGrid } from './grid.js';
 
 /* ---------------- list view ---------------- */
@@ -77,6 +77,7 @@ function bindFilterPager() {
       if (scrollY > previousScroll) window.scrollTo({ top: previousScroll, behavior: 'instant' });
       return;
     }
+    const bottom = document.documentElement.scrollHeight - rect.bottom - previousScroll;
     const distance = Math.sign(to - from) * (rect.width + 32);
     const copy = document.createElement('div');
     copy.className = 'slide-copy';
@@ -84,14 +85,15 @@ function bindFilterPager() {
     copy.style.transform = translate(-distance);
     for (const el of grid.children) {
       const r = el.getBoundingClientRect();
-      if (r.bottom < -45 || r.top > innerHeight + 45) continue;
+      if (r.top > innerHeight + 45) break;
+      if (r.bottom < -45) continue;
       const tile = el.cloneNode(true);
       Object.assign(tile.style, {
         position: 'absolute',
-        left: el.offsetLeft + 'px',
-        top: el.offsetTop + 'px',
-        width: el.offsetWidth + 'px',
-        height: el.offsetHeight + 'px',
+        left: r.left - rect.left + 'px',
+        top: r.top - rect.top + 'px',
+        width: r.width + 'px',
+        height: r.height + 'px',
       });
       copy.append(tile);
     }
@@ -103,10 +105,10 @@ function bindFilterPager() {
     // Browsers may restore an older deep scroll when the list grows again.
     if (scrollY > previousScroll) window.scrollTo({ top: previousScroll, behavior: 'instant' });
     // At a deep scroll position, align a shorter page to its final viewport.
-    const bottom = document.documentElement.scrollHeight - rect.bottom - scrollY;
-    const shift = innerHeight - rect.top - grid.offsetHeight - bottom;
-    if (shift > 0 && grid.offsetHeight < rect.height)
-      grid.style.paddingTop = Math.min(shift, rect.height - grid.offsetHeight) + 'px';
+    const height = grid.offsetHeight;
+    const shift = innerHeight - rect.top - height - bottom;
+    if (shift > 0 && height < rect.height)
+      grid.style.paddingTop = Math.min(shift, rect.height - height) + 'px';
     grid.dispatchEvent(new Event('grid-slide-start', { bubbles: true }));
     track.style.transform = translate(distance);
   }
@@ -116,7 +118,8 @@ function bindFilterPager() {
     const start = current.distance + dx,
       end = cancel ? current.distance : 0;
     current.cancel = cancel;
-    const duration = 180 + 200 * Math.min(1, Math.abs((end - start) / current.distance));
+    const remaining = Math.min(1, Math.abs((end - start) / current.distance));
+    const duration = mobile.matches ? 140 + 170 * remaining : 180 + 200 * remaining;
     current.move = track.animate([{ transform: translate(start) }, { transform: translate(end) }], {
       duration,
       easing: 'cubic-bezier(.22,.72,.22,1)',

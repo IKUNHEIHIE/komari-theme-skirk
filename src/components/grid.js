@@ -16,6 +16,9 @@ function filteredNodes() {
   });
 }
 
+// Filtered cards retain their bindings, but no observers or detached glass surfaces.
+// Weak keys allow a new set of node records to release the old cards.
+const cachedCards = new WeakMap();
 function updateGrid({ filterOnly = false, sliding = false } = {}) {
   const grid = $('#nodes-grid');
   if (!grid) return;
@@ -33,6 +36,7 @@ function updateGrid({ filterOnly = false, sliding = false } = {}) {
     if (!wanted.has(card.dataset.node)) {
       visibility.unobserve(card);
       visibleCards.delete(card);
+      cachedCards.set(cardNode(card), card);
       card.remove();
       changed = true;
     }
@@ -55,14 +59,18 @@ function updateGrid({ filterOnly = false, sliding = false } = {}) {
         patchCard(card, node);
       continue;
     }
-    const card = createCard(node);
+    let card = cachedCards.get(node);
+    if (card) {
+      cachedCards.delete(node);
+      patchCard(card, node);
+    } else card = createCard(node);
     grid.insertBefore(card, next);
     visibility.observe(card);
     if (filterOnly && !sliding && !reduce.matches)
       card.animate([{ opacity: 0 }, {}], { duration: 200, easing: 'ease-out' });
     changed = true;
   }
-  if (changed) grid.dispatchEvent(new Event('dashboard-settled', { bubbles: true }));
+  if (changed && !sliding) grid.dispatchEvent(new Event('dashboard-settled', { bubbles: true }));
 }
 
 // Keep all samples in the store. Paint a card with the latest snapshot as
@@ -79,7 +87,9 @@ const visibility = new IntersectionObserver(
       if (state.route.name === 'list' && !document.hidden) patchCard(card, cardNode(card));
     }
   },
-  { rootMargin: '220px 0px' },
+  // A horizontal slide travels one viewport plus a gap. Keep rows observed
+  // across that distance, without extending the vertical rendering budget.
+  { rootMargin: '220px 115%' },
 );
 function resetGrid() {
   visibility.disconnect();

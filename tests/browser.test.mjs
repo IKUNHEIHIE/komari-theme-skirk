@@ -296,3 +296,81 @@ test('third banner fades from its own left edge at dawn and dusk across breakpoi
     assert.deepEqual(faded, [['dawn', '2'], ['dusk', '2']], 'viewport width ' + width);
   }
 });
+
+test('mobile filters reuse cards and apply websocket changes after sliding', async (t) => {
+  const { page, connections } = await open(t, { mobile: true });
+  await page.locator('#status-seg').scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    window.savedCards = Array.from(document.querySelectorAll('#nodes-grid .node-card'));
+    document.querySelector('[data-status=online]').click();
+    document.querySelector('.node-track').getAnimations()[0].pause();
+  });
+  assert.equal(await page.locator('.slide-copy').count(), 1);
+  assert.equal(await page.locator('skirk-lens .lg-surface, svg filter').count(), 0);
+  const socket = connections.at(-1);
+  socket.latest = sample(15, 65);
+  socket.send(socket.latest);
+  await page.waitForSelector('#pet-speech');
+  assert.equal(await page.locator('#nodes-grid .node-card').count(), 14);
+  await page.evaluate(() => document.querySelector('.node-track').getAnimations()[0].finish());
+  await page.waitForSelector('#nodes-grid [data-node="node-14"].online');
+  await page.waitForFunction(() => savedCards[0].querySelector('.pct').textContent === '65.0%');
+  assert(await page.evaluate(() => savedCards.every((card, i) =>
+    document.querySelector('#nodes-grid').children[i] === card)));
+  await page.emulateMedia({ contrast: 'more' });
+  await page.waitForFunction(() => !document.querySelector('skirk-lens[ready]'));
+  await page.emulateMedia({ contrast: 'no-preference' });
+  await page.waitForSelector('.node-card skirk-lens[ready]', { state: 'attached' });
+});
+
+test('changing viewport restores desktop refraction without duplicate lenses', async (t) => {
+  const { page } = await open(t);
+  const selector = '.stat-grid skirk-lens .lg-surface__copy';
+  await page.waitForSelector(selector);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForFunction(() => document.documentElement.hasAttribute('data-light-glass'));
+  assert.equal(await page.locator('skirk-lens .lg-surface').count(), 0);
+  await page.setViewportSize({ width: 1380, height: 950 });
+  await page.waitForSelector(selector);
+  assert.equal(await page.locator('.orbit-nav .rail-lens .lg-surface').count(), 1);
+});
+
+test('mobile glass follows the wallpaper and shares cached textures during a swipe', async (t) => {
+  const { page } = await open(t, { mobile: true });
+  await page.evaluate(() => {
+    document.querySelector('[data-mode=day]').click();
+    document.querySelector('.nodes-toolbar').scrollIntoView();
+    scrollBy(0, -100);
+  });
+  const ready = () => page.waitForFunction(() =>
+    document.querySelector('#nodes-grid .node-card img.mobile-reflection')?.naturalWidth > 0);
+  await ready();
+  const day = await page.evaluate(() => {
+    const img = document.querySelector('#nodes-grid .mobile-reflection');
+    const slot = img.dataset.box;
+    document.querySelector('[data-status=offline]').click();
+    const move = document.querySelector('.node-track').getAnimations()[0];
+    move.pause();
+    move.currentTime = 100;
+    return { src: img.src, slot };
+  });
+  assert(day.src.startsWith('data:image/'));
+  assert(await page.evaluate((src) => {
+    const out = document.querySelector('.slide-copy .mobile-reflection');
+    const into = document.querySelector('#nodes-grid .mobile-reflection');
+    return out?.src === src && into?.src === src;
+  }, day.src));
+  await page.evaluate(() => document.querySelector('.node-track').getAnimations()[0].finish());
+  await page.waitForSelector('.slide-copy', { state: 'detached' });
+  await page.evaluate(() => document.querySelector('[data-mode=night]').click());
+  await ready();
+  assert(await page.evaluate((src) => document.querySelector('#nodes-grid .mobile-reflection').src !== src, day.src));
+  await page.emulateMedia({ contrast: 'more' });
+  await page.waitForFunction(() => !document.querySelector('.mobile-reflection'));
+  await page.emulateMedia({ contrast: 'no-preference' });
+  await ready();
+  await page.evaluate(() => { document.querySelector('#bg-wallpaper').style.backgroundImage = 'none'; });
+  await page.waitForFunction(() => !document.querySelector('.mobile-reflection'));
+  assert.equal(await page.locator('#nodes-grid .node-card.online').count(), 0);
+  assert.equal(await page.locator('#nodes-grid .node-card.offline').count(), 1);
+});

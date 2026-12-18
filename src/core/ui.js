@@ -2,6 +2,8 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const clamp = (n, a = 0, b = 100) => Math.min(b, Math.max(a, n));
 
+// Phones, including landscape, share a compositor-friendly glass treatment.
+export const mobile = matchMedia('(max-width: 820px), (pointer: coarse)');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const pages = { list: '总览', stats: '统计', network: '网络' };
 

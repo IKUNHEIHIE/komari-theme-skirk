@@ -94,14 +94,20 @@ function profileTable(curvature, ior) {
  * (as a texture), so both renderers share one optical model.
  */
 export function renderLensMap(options = {}, scale = 1) {
+  const image = lensPixels(options, scale);
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  canvas.getContext('2d').putImageData(image, 0, 0);
+  return { canvas, width: image.width, height: image.height, scale };
+}
+
+// The mobile worker uses the same displacement field without a DOM canvas.
+export function lensPixels(options = {}, scale = 1) {
   const p = { ...DEFAULTS, ...options };
   const w = Math.max(2, Math.round(p.width * scale));
   const h = Math.max(2, Math.round(p.height * scale));
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  const image = ctx.createImageData(w, h);
+  const image = new ImageData(w, h);
   const px = image.data;
 
   const sx = p.width / w; // CSS px per map pixel (x); equals 1 / scale up to rounding
@@ -175,8 +181,7 @@ export function renderLensMap(options = {}, scale = 1) {
       if (i2 !== i && j2 !== j) write(px, (j2 * w + i2) * 4, NEUTRAL - bx, NEUTRAL - by, rimLight(rim, nx * lx + ny * ly), a);
     }
   }
-  ctx.putImageData(image, 0, 0);
-  return { canvas, width: w, height: h, scale };
+  return image;
 }
 
 // Blue channel for a rim pixel: `facing` is n·L for its outward normal.

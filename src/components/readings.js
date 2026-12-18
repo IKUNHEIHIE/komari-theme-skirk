@@ -17,7 +17,7 @@ function updateBar(bar, value) {
   const width = v.toFixed(3) + '%';
   if (fill.dataset.target !== width) {
     fill.dataset.target = width;
-    fill.style.width = width;
+    fill.style.setProperty('--fill', String(v / 100));
   }
 }
 function updateStatus(el, st) {

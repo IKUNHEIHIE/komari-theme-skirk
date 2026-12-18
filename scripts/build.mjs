@@ -36,6 +36,7 @@ async function bundle(entry, extra) {
   return Buffer.from(text);
 }
 files.set('app.js', await bundle('src/app.js', { format: 'esm' }));
+files.set('glass-worker.js', await bundle('src/effects/glass-worker.js', { format: 'iife' }));
 files.set('theme.css', await bundle('src/styles/index.css', { external: ['*.woff2', '*.webp'] }));
 // Keep the appearance decision ahead of the splash, without a parser-blocking request.
 const { code: daylight } = await transform(read('src/effects/daylight.js'), {

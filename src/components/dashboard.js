@@ -9,6 +9,12 @@ import { esc, flag, bytes, pct, uptime, numeric } from '../core/format.js';
 
 function updateList() {
   if (state.route.name !== 'list') return;
+  // Keep collecting websocket samples, then render the latest one once at rest.
+  const moving = $('.node-pager.moving');
+  if (moving) {
+    moving.addEventListener('grid-slide-end', updateList, { once: true });
+    return;
+  }
   updateStats();
   updateGrid();
 }

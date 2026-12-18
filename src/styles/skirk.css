@@ -84,3 +84,62 @@ body[data-appearance="light"] .d-card-value.accent {background:none;color:#125fa
 @media (forced-colors:active) {
   .seg button[aria-checked="true"] {outline:2px solid Highlight;outline-offset:-3px}
 }
+
+/* CSS paints the crisp outer rim independently of the cached refraction. */
+[data-light-glass] skirk-lens[ready],
+[data-light-glass] skirk-lens[ready] .rail-lens {
+  border-radius:inherit; outline:1px solid #ffffff80;outline-offset:-1px;
+  background:linear-gradient(145deg,#fff3,transparent 32% 78%,#cdf7ff24),var(--wash);
+  box-shadow:inset 0 1px 2px #fffd,inset 1px 0 3px #efffffb0,inset 0 -2px 4px #629cdc42,0 2px 5px #1c427822;
+}
+[data-light-glass] skirk-lens[ready] .rail-lens {
+  border-radius:99px;
+  transition:transform .31s cubic-bezier(.2,.85,.28,1.12),scale .2s ease;
+  box-shadow:inset 0 1px 3px #fffd,inset 0 -2px 4px #568aec4d,0 2px 6px #225bb944;
+}
+[data-light-glass] .node-card>skirk-lens[ready] {
+  border:0;
+  background:radial-gradient(ellipse 36% 9% at 15% 0%,#ffffff52,transparent),
+    radial-gradient(ellipse 40% 9% at 84% 100%,#9feeff42,transparent),var(--wash);
+  box-shadow:inset 0 1.5px 2px var(--rim-light),inset 1px 0 3px #eaffff66,
+    inset 0 -3px 6px var(--rim-shade),inset 0 -1px 2px #fff6;
+}
+[data-light-glass] .node-card.glass-card {transform:none;transition:none;contain:layout style}
+[data-light-glass] .node-card .btn-detail {transition:none}
+[data-light-glass] body[data-appearance=dark] skirk-lens[ready] {outline-color:#b6dfff42}
+[data-light-glass] body[data-appearance=dark] .node-card>skirk-lens[ready] {box-shadow:inset 0 1px 2px #dcf6ff92,inset 0 -3px 6px var(--rim-shade)}
+[data-light-glass] .node-card.offline {filter:none}
+[data-light-glass] .bar>span {
+  width:100%; transform-origin:left;transform:scaleX(var(--fill,0));
+  transition:transform .4s ease-out; will-change:auto;
+}
+[data-light-glass] .slide-copy .bar>span {transition:none}
+[data-light-glass] .bg-stars .star:nth-child(n+13) {animation:none}
+[data-light-glass] .bg-petals .petal:nth-child(n+5) {display:none}
+
+.mobile-reflection {
+  position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;
+  pointer-events:none;
+}
+[data-light-glass] :is(.seg,.icon-btn,.glass-btn,.search,.island)>skirk-lens[ready]::after {
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(155deg,#ffffff36,transparent 43% 78%,#cdfbff24);
+  box-shadow:inset 0 1px 1px #fffb,inset 0 -1px 2px #c3eeffb0;
+}
+[data-light-glass] body[data-appearance=dark] :is(.seg,.icon-btn,.glass-btn,.search,.island)>skirk-lens[ready]::after {opacity:.54}
+[data-light-glass] .seg .rail-lens {z-index:1}
+[data-light-glass] .node-card>skirk-lens[ready]::after {
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(130deg,#ffffff36,transparent 27% 83%,#adf8ff30);
+  box-shadow:inset 1px 1px 1px #fff9,inset -1px -1px 2px #adf4ff8c;
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  [data-light-glass] skirk-lens[elastic][ready] {
+    transition:transform .32s cubic-bezier(.2,1.6,.38,1);
+  }
+  [data-light-glass] :is(.icon-btn,.glass-btn):active>skirk-lens[elastic][ready] {
+    transform:scale(1.045,.9);
+    transition-duration:.09s;
+  }
+}

@@ -36,8 +36,7 @@ function buildShell(refresh) {
   });
   setupAppearance();
   const compact = () => {
-    if (scrollY > 68) document.body.classList.add('compact');
-    if (scrollY < 22) document.body.classList.remove('compact');
+    if (scrollY > 68 || scrollY < 22) document.body.classList.toggle('compact', scrollY > 68);
   };
   addEventListener('scroll', compact, { passive: true });
   compact();

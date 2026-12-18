@@ -61,7 +61,7 @@ function cloneBackdrop(source) {
 const surfaces = new Set();
 let syncFrame = 0;
 function requestSync() {
-  if (syncFrame) return;
+  if (!surfaces.size || syncFrame) return;
   syncFrame = requestAnimationFrame(() => {
     syncFrame = 0;
     // Other surfaces track size via ResizeObserver and have no image to align.

@@ -1,6 +1,6 @@
 import { pane, ic } from './icons.js';
 import { state, historyPoints } from '../core/store.js';
-import { $, clamp, $$, setAttr, setText, reduce } from '../core/ui.js';
+import { $, clamp, $$, setAttr, setText, mobile, reduce } from '../core/ui.js';
 import { bytes, pct } from '../core/format.js';
 
 function summaryMarkup() {
@@ -75,6 +75,7 @@ function number(id, value, format = String) {
     value == null ||
     old === value ||
     reduce.matches ||
+    mobile.matches ||
     format(old).split(' ')[1] !== final.split(' ')[1]
   ) {
     setText(el, final);

@@ -1,8 +1,9 @@
+import { installReflections, watchReflection } from './mobile-glass.js';
 import { Surface } from './surface.js';
 import { elasticButton } from './actions.js';
 import { createSpring, reducedMotion } from './liquid-glass.js';
 
-import { frameHandler } from '../core/ui.js';
+import { frameHandler, mobile } from '../core/ui.js';
 const economical =
   navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4 || navigator.connection?.saveData;
 const profile = {
@@ -27,12 +28,19 @@ function setupRail(host) {
   const marker = document.createElement('span');
   marker.className = 'rail-lens';
   host.append(marker);
-  const surface = new Surface(marker, { radius: Infinity, bleed: 8, optics: { ...profile, refraction: 14 } });
+  let surface;
   function syncContrast() {
-    if (solid.matches && surface.mode) surface.detach();
-    if (!solid.matches && !surface.mode) surface.attach();
+    if (solid.matches || mobile.matches) {
+      surface?.detach();
+      surface?.root.remove();
+      surface = null;
+    } else if (!surface) {
+      surface = new Surface(marker, { radius: Infinity, bleed: 8, optics: { ...profile, refraction: 14 } });
+      surface.attach();
+    }
   }
   on(solid, 'change', syncContrast);
+  on(mobile, 'change', syncContrast);
   syncContrast();
   let preview = null,
     fraction = 0,
@@ -58,10 +66,17 @@ function setupRail(host) {
       if (button.tabIndex !== index) button.tabIndex = index;
     }
     const button = preview || selected;
-    marker.style.width = button.offsetWidth + 'px';
-    marker.style.height = button.offsetHeight + 'px';
-    x.set(button.offsetLeft + fraction * button.offsetWidth, { immediate });
-    y.set(button.offsetTop, { immediate });
+    const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = button;
+    marker.style.width = offsetWidth + 'px';
+    marker.style.height = offsetHeight + 'px';
+    if (mobile.matches) {
+      x.stop();
+      y.stop();
+      marker.style.transform = `translate3d(${offsetLeft}px,${offsetTop}px,0)`;
+      return;
+    }
+    x.set(offsetLeft + fraction * offsetWidth, { immediate });
+    y.set(offsetTop, { immediate });
   }
   function reset() {
     preview = null;
@@ -70,7 +85,7 @@ function setupRail(host) {
   }
   for (const [i, button] of options.entries()) {
     const move = (e) => {
-      if (e.pointerType === 'touch' || reducedMotion.matches) return;
+      if (mobile.matches || e.pointerType === 'touch' || reducedMotion.matches) return;
       const rect = button.getBoundingClientRect();
       preview = button;
       fraction = ((e.clientX - rect.left) / rect.width - 0.5) * 0.24;
@@ -97,6 +112,7 @@ function setupRail(host) {
       next.click();
     });
   }
+  on(mobile, 'change', () => follow(true));
   on(rail, 'pointerleave', reset);
   on(rail, 'pointercancel', reset);
   const checked = new MutationObserver(reset);
@@ -110,7 +126,7 @@ function setupRail(host) {
     resize.disconnect();
     x.stop();
     y.stop();
-    surface.detach();
+    surface?.detach();
     marker.remove();
   };
 }
@@ -132,17 +148,30 @@ class SkirkLens extends HTMLElement {
     // A slide copy already contains rendered surfaces. Never attach a second lens.
     if (this.closest('.slide-copy')) return;
     if (this.hasAttribute('rail')) this.stopRail = setupRail(this);
-    visibility.observe(this);
+    this.configure();
+  }
+  configure() {
+    if (mobile.matches) {
+      visibility.unobserve(this);
+      this.visible = false;
+      this.sync();
+    } else {
+      watchReflection(this, false);
+      this.removeAttribute('ready');
+      visibility.observe(this);
+    }
   }
   sync() {
-    if (!this.visible || solid.matches) {
+    if (mobile.matches || !this.visible || solid.matches) {
       if (this.release) this.parentElement?.style.removeProperty('--label-offset');
       this.release?.();
       this.release = null;
       this.surface?.detach();
       this.surface?.root.remove();
       this.surface = null;
-      this.removeAttribute('ready');
+      const lightweight = mobile.matches && this.isConnected && !solid.matches;
+      this.toggleAttribute('ready', lightweight);
+      watchReflection(this, lightweight);
       return;
     }
     if (this.surface) return;
@@ -173,10 +202,18 @@ class SkirkLens extends HTMLElement {
     this.sync();
   }
 }
+function configureGlass() {
+  document.documentElement.toggleAttribute('data-light-glass', mobile.matches);
+  document.querySelectorAll('skirk-lens').forEach((lens) => lens.configure());
+}
 customElements.define('skirk-lens', SkirkLens);
+configureGlass();
+installReflections(solid);
+mobile.addEventListener('change', configureGlass);
 // Public theme settings can arrive after the header has been painted.
 const wallpaper = document.querySelector('#bg-wallpaper');
 new MutationObserver(() => {
+  if (mobile.matches) return;
   const image = getComputedStyle(wallpaper).backgroundImage;
   for (const lens of document.querySelectorAll('skirk-lens[backdrop="#bg-wallpaper"]')) {
     if (lens.surface?.copy) lens.surface.copy.style.backgroundImage = image;
@@ -189,6 +226,7 @@ solid.addEventListener('change', () =>
 // The track briefly moves outside the viewport. Keep the existing lenses alive,
 // prime the new visible ones and resume normal observation at rest.
 function syncGridLenses({ target, type }) {
+  if (mobile.matches) return;
   const cards = [...target.children].map((card) => [card, card.getBoundingClientRect()]);
   for (const [card, r] of cards) {
     const visible = r.bottom >= -180 && r.top <= innerHeight + 180;

@@ -527,7 +527,7 @@ body[data-appearance="dark"] .nc-avatar--os { background: rgba(255, 255, 255, 0.
 .metric-val .pct { font-weight: 800; }
 .bar { position: relative; height: 9px; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.38); overflow: hidden; box-shadow: inset 0 1px 2px rgba(40, 90, 140, 0.08); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .bar > span {
-  position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: var(--r-pill);
+  position: absolute; left: 0; top: 0; bottom: 0; width: calc(100% * var(--fill, 0)); border-radius: var(--r-pill);
   background: linear-gradient(90deg, #BFE9FF 0%, #7FD4F7 45%, #4AA8E8 100%);
   box-shadow: 0 1px 4px rgba(74, 168, 232, 0.3);
   transition: width 1.2s cubic-bezier(0.25, 0.1, 0.25, 1);

@@ -190,7 +190,7 @@ body[data-appearance=dark] .node-card>skirk-lens .lg-surface__tint::before{opaci
 .bar>span{background:linear-gradient(90deg,#78d6ff,var(--cpu))}
 :is(.metric,.dm):nth-child(2) .bar:not(.warn,.danger)>span{background:linear-gradient(90deg,#baabff,var(--ram))}
 :is(.metric,.dm):nth-child(3) .bar:not(.warn,.danger)>span{background:linear-gradient(90deg,#66e1dd,var(--disk))}
-.node-card :is(.status,.bar,.chip){backdrop-filter:none}
+.node-card :is(.status,.bar,.chip){-webkit-backdrop-filter:none;backdrop-filter:none}
 .nc-net{border-color:var(--line)}
 .nc-net>div:last-child{text-align:right}
 .rate strong{font-size:16px}
@@ -511,8 +511,10 @@ body[data-appearance=dark] .node-card>skirk-lens .lg-surface__tint::before{opaci
 .node-track,#nodes-grid{position:relative}
 /* Leave room below short results so the filter bar stays under the pointer. */
 #nodes-grid{min-height:calc(100svh - 230px);align-content:start}
-.node-pager.moving{overflow:clip;overflow-clip-margin:12px}
-.node-pager.moving .node-track{pointer-events:none;will-change:transform}
+.node-pager.moving{position:relative;overflow:clip;overflow-clip-margin:12px}
+.node-pager.moving .node-track{will-change:transform}
+/* Intercept taps without changing inherited pointer-events on every card. */
+.node-pager.moving::after{content:"";position:absolute;inset:0;z-index:1}
 .slide-copy{position:absolute;inset:0;pointer-events:none}
 .slide-copy .node-card{transition:none;transform:none}
 
